@@ -1,0 +1,10 @@
+{
+    "RecordForm": {
+        "Title": "Automation Test Report",
+        "ReportName": "Regression Suite"
+    },
+    "Author": "Rajiv Kumar",
+    "Device": "Desktop",
+    "Browser": "Chrome",
+    "OS": "Window11"
+}
