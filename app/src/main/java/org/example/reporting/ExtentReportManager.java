@@ -18,6 +18,13 @@ public class ExtentReportManager {
             sparkReporter.config().setEncoding("UTF-8"); // Fix chart rendering issues
             sparkReporter.config().setCss(".badge-primary{background-color:#00bcd4}"); // Custom styling
 
+            // // ✅ Force custom colors
+            // sparkReporter.config().setCss(
+            //         ".badge-success { background-color: green !important; } " + // Pass → Green
+            //                 ".badge-danger { background-color: red !important; } " + // Fail → Red
+            //                 ".badge-warning { background-color: orange !important; } " // Skip → Orange
+            // );
+
             extent = new ExtentReports();
             extent.attachReporter(sparkReporter);
 

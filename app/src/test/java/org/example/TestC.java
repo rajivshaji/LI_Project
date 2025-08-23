@@ -6,9 +6,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 public class TestC extends BaseTest {
-
     int r = 0;
-
     @Test
     public void TestCase1() {
         driver.get("https://www.facebook.com");

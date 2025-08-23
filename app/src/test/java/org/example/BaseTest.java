@@ -2,6 +2,7 @@ package org.example;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.time.Duration;
 
 import org.apache.commons.io.FileUtils;
 import org.example.reporting.ExtentReportManager;
@@ -9,6 +10,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
@@ -28,6 +30,7 @@ public class BaseTest {
     ExtentTest test;
     static String Methodname = "";
     protected static WebDriver driver;
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 
     @BeforeSuite
     public void setupReport() {
@@ -39,9 +42,9 @@ public class BaseTest {
     @org.testng.annotations.BeforeMethod
     public void startTest(Method method) {
         test = extent.createTest(method.getName())
-                .assignCategory("Regression") // 👈 Category
-                .assignAuthor("Rajiv") // 👈 Author
-                .assignDevice("Windows 10 - Chrome"); // 👈 Device
+                .assignCategory("Regression")
+                .assignAuthor("Rajiv")
+                .assignDevice("Windows 11 - Chrome");
         Methodname = method.getName();
     }
 
