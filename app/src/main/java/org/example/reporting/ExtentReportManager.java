@@ -1,5 +1,7 @@
 package org.example.reporting;
 
+import java.io.File;
+
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
 import com.aventstack.extentreports.reporter.configuration.Theme;
@@ -10,20 +12,20 @@ public class ExtentReportManager {
 
     public static ExtentReports getReportInstance() {
         if (extent == null) {
-            sparkReporter = new ExtentSparkReporter("test-output/ExtentReport.html");
+            String currentDir = System.getProperty("user.dir");
+
+            // Get parent folder (project name)
+            File file = new File(currentDir);
+            String projectName = file.getName() + System.currentTimeMillis();
+            System.out.println("Current Directory: " + currentDir);
+
+            sparkReporter = new ExtentSparkReporter("test-output/" + projectName + ".html");
             sparkReporter.config().setTheme(Theme.DARK);
             sparkReporter.config().setDocumentTitle("Automation Test Report");
-            sparkReporter.config().setReportName("Regression Suite");
+            sparkReporter.config().setReportName("Various Suite");
             sparkReporter.config().setTimelineEnabled(true); // Enable timeline view
             sparkReporter.config().setEncoding("UTF-8"); // Fix chart rendering issues
             sparkReporter.config().setCss(".badge-primary{background-color:#00bcd4}"); // Custom styling
-
-            // // ✅ Force custom colors
-            // sparkReporter.config().setCss(
-            //         ".badge-success { background-color: green !important; } " + // Pass → Green
-            //                 ".badge-danger { background-color: red !important; } " + // Fail → Red
-            //                 ".badge-warning { background-color: orange !important; } " // Skip → Orange
-            // );
 
             extent = new ExtentReports();
             extent.attachReporter(sparkReporter);
@@ -36,9 +38,8 @@ public class ExtentReportManager {
             extent.setSystemInfo("OS Version", System.getProperty("os.version"));
             extent.setSystemInfo("User", System.getProperty("user.name"));
             extent.setSystemInfo("Browser", "Chrome");
-            extent.setSystemInfo("Execution Mode", "Headless = false"); // Example extra menu
-
         }
         return extent;
     }
+
 }

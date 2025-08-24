@@ -14,7 +14,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.Test;
 
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
@@ -26,26 +28,34 @@ import io.github.bonigarcia.wdm.WebDriverManager;
 
 public class BaseTest {
     public static final String captureResult = null;
-    ExtentReports extent;
-    ExtentTest test;
+    static ExtentReports extent;
+    static ExtentTest test;
     static String Methodname = "";
     protected static WebDriver driver;
     WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 
-    @BeforeSuite
+    @BeforeSuite(alwaysRun = true)
     public void setupReport() {
         WebDriverManager.chromedriver().setup();
         driver = new ChromeDriver();
         extent = ExtentReportManager.getReportInstance();
     }
 
-    @org.testng.annotations.BeforeMethod
+    @BeforeMethod
     public void startTest(Method method) {
         test = extent.createTest(method.getName())
-                .assignCategory("Regression")
-                .assignAuthor("Rajiv")
-                .assignDevice("Windows 11 - Chrome");
+                .assignAuthor("Rajiv");
+
+        Test testAnnotation = method.getAnnotation(Test.class);
+        if (testAnnotation != null) {
+            String[] groups = testAnnotation.groups();
+            if (groups.length > 0) {
+                test.assignCategory(groups);
+            }
+        }
+
         Methodname = method.getName();
+        test.info(Methodname + " test Case started... ");
     }
 
     @AfterMethod
@@ -60,10 +70,15 @@ public class BaseTest {
                 test.warning("Screenshot capture failed: " + e.getMessage());
             }
         } else if (result.getStatus() == ITestResult.SUCCESS) {
-            test.pass("Test passed: " + result.getName()); // ✅ Now PASS will count
+            test.pass("Test passed: " + result.getName());
         } else if (result.getStatus() == ITestResult.SKIP) {
-            test.skip("Test skipped: " + result.getName());
+            String reason = (result.getThrowable() != null)
+                    ? result.getThrowable().getMessage()
+                    : "Test skipped without exception";
+
+            test.skip("Test Skipped: " + result.getName() + " → " + reason);
         }
+        test.info(Methodname + " test Case Ends... ");
     }
 
     public static String takeScreenshot(String testName) throws Exception {
@@ -123,7 +138,7 @@ public class BaseTest {
         return title;
     }
 
-    @AfterSuite
+    @AfterSuite(alwaysRun = true)
     public void tearDownReport() {
         extent.flush();
         driver.close();
